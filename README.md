@@ -10,3 +10,7 @@ Tiles appear 48 at a time. "Read here" marks papers whose PDF is stored in the d
 - `viewer/index.html`: the demo.
 
 There is no build step. Serve the repo with any static file server and open `/viewer/`.
+
+## License
+
+[GPL-3.0](LICENSE). A repo that copies this code must use the same license.

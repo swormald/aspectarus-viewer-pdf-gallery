@@ -13,13 +13,8 @@ function shortCitation({ author_citation, year }) {
 function tile(row, onOpen) {
   const button = element('button', null, 'publication-tile');
   button.type = 'button';
-  const cover = element('span', null, 'publication-tile__cover');
-  cover.setAttribute('aria-hidden', 'true');
-  cover.append(element('small', shortCitation(row)), element('strong', row.title));
-  const summary = element('span');
-  summary.append(element('strong', row.title), element('small', [shortCitation(row), row.journal].filter(Boolean).join(' · ')));
-  if (row.pdf_asset) summary.append(element('small', 'Read here', 'publication-tile__badge'));
-  button.append(cover, summary);
+  button.append(element('strong', row.title), element('small', [shortCitation(row), row.journal].filter(Boolean).join(' · ')));
+  if (row.pdf_asset) button.append(element('small', 'Read here', 'publication-tile__badge'));
   button.addEventListener('click', () => onOpen(row));
   return button;
 }

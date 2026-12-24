@@ -62,7 +62,8 @@ export function mount(container, { data, selected, onSelect }) {
   };
 
   const showData = () => {
-    papers = data.filter(({ format }) => format === FORMAT).flatMap(({ records }) => records);
+    papers = data.filter(({ format }) => format === FORMAT).flatMap(({ records }) => records)
+      .sort((a, b) => Boolean(b.pdf_asset) - Boolean(a.pdf_asset)); // Papers that can be read here come first.
     tiles = new Map();
     list.replaceChildren();
     showUpTo(PAGE);

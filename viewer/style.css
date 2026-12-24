@@ -2,8 +2,8 @@
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  padding: 1rem;
-  background: #f6f5f0;
+  padding: 1.25rem 1rem 1rem;
+  background: #fff;
   color: #3d523d;
   font: 1rem/1.4 'Archivo Variable', system-ui, sans-serif;
   color-scheme: light;
@@ -35,6 +35,7 @@
   height: 100%;
   box-sizing: border-box;
   padding: .75rem;
+  background: #f6f5f0;
   text-align: left;
   overflow-wrap: anywhere;
 }

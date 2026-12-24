@@ -14,23 +14,213 @@
   <main>
     <h1>PDF database viewer</h1>
     <div id="gallery"></div>
-    <p><a id="paper" hidden>Open selected publication</a></p>
   </main>
   <script type="module">
     import { renderPublicationGallery } from './src/viewer.js';
 
     const rows = [
-      { title: 'Sensory processing in autism', year: 2009, design: 'Meta-analysis', url: 'https://doi.org/10.1007/s10803-008-0593-3' },
-      { title: 'Sensory integration therapy for children with autism and sensory processing difficulties', year: 2022, design: 'Randomized controlled trial', url: 'https://doi.org/10.3310/TQGE0020' },
+      {
+        "id": "doi:10.1038/nature08221",
+        "catalog_id": "0001",
+        "title": "Rapamycin fed late in life extends lifespan in genetically heterogeneous mice.",
+        "author_citation": "Harrison DE, Strong R, Sharp ZD, Nelson JF, Astle CM, Flurkey K, Nadon NL, Wilkinson JE, Frenkel K, Carter CS, Pahor M, Javors MA, Fernandez E, Miller RA.",
+        "record_url": "https://doi.org/10.1038/nature08221",
+        "identifiers": {
+          "doi": "10.1038/nature08221",
+          "pmid": "19587680"
+        },
+        "sources": [
+          {
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2786175.1/PMC2786175.1.pdf",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "catalog_download"
+            ]
+          },
+          {
+            "url": "https://europepmc.org/articles/PMC2786175?pdf=render",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "bibliography"
+            ]
+          },
+          {
+            "url": "https://doi.org/10.1038/nature08221",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "publication_identifier"
+            ]
+          },
+          {
+            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/nature08221%5BAID%5D",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "pubmed"
+            ]
+          },
+          {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2786175/",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "openalex_location"
+            ],
+            "version": "accepted_manuscript"
+          }
+        ],
+        "year": 2009,
+        "journal": "Nature",
+        "bibtex_key": "longevity-0001"
+      },
+      {
+        "id": "doi:10.1038/nature10600",
+        "catalog_id": "0002",
+        "title": "Clearance of p16Ink4a-positive senescent cells delays ageing-associated disorders.",
+        "author_citation": "Baker DJ, Wijshake T, Tchkonia T, LeBrasseur NK, Childs BG, van de Sluis B, Kirkland JL, van Deursen JM.",
+        "record_url": "https://doi.org/10.1038/nature10600",
+        "identifiers": {
+          "doi": "10.1038/nature10600",
+          "pmid": "22048312"
+        },
+        "sources": [
+          {
+            "url": "https://www.natap.org/2011/HIV/nature10600.pdf",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "catalog_download",
+              "title_checked_download",
+              "alternate_source"
+            ]
+          },
+          {
+            "url": "https://europepmc.org/articles/PMC3468323?pdf=render",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "bibliography"
+            ]
+          },
+          {
+            "url": "http://www.nature.com/articles/nature10600.pdf",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "crossref"
+            ]
+          },
+          {
+            "url": "https://doi.org/10.1038/nature10600",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "publication_identifier"
+            ]
+          },
+          {
+            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/nature10600%5BAID%5D",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "pubmed"
+            ]
+          },
+          {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3468323/",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "openalex_location"
+            ],
+            "version": "accepted_manuscript"
+          }
+        ],
+        "year": 2011,
+        "journal": "Nature",
+        "bibtex_key": "longevity-0002"
+      },
+      {
+        "id": "doi:10.1038/ncomms14063",
+        "catalog_id": "0003",
+        "title": "Caloric restriction improves health and survival of rhesus monkeys.",
+        "author_citation": "Mattison JA, Colman RJ, Beasley TM, Allison DB, Kemnitz JW, Roth GS, Ingram DK, Weindruch R, de Cabo R, de Cabo R, Anderson RM.",
+        "record_url": "https://doi.org/10.1038/ncomms14063",
+        "identifiers": {
+          "doi": "10.1038/ncomms14063",
+          "pmid": "28094793"
+        },
+        "sources": [
+          {
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5247583.1/PMC5247583.1.pdf",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "catalog_download"
+            ]
+          },
+          {
+            "url": "https://europepmc.org/articles/PMC5247583?pdf=render",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "bibliography"
+            ]
+          },
+          {
+            "url": "https://www.nature.com/articles/ncomms14063.pdf",
+            "kind": "pdf",
+            "access": "external",
+            "provenance": [
+              "openalex_location"
+            ],
+            "version": "published"
+          },
+          {
+            "url": "https://doi.org/10.1038/ncomms14063",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "publication_identifier",
+              "openalex_location"
+            ],
+            "version": "published"
+          },
+          {
+            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/ncomms14063%5BAID%5D",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "pubmed"
+            ]
+          },
+          {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5247583/",
+            "kind": "landing_page",
+            "access": "external",
+            "provenance": [
+              "openalex_location"
+            ],
+            "version": "published"
+          }
+        ],
+        "year": 2017,
+        "journal": "Nature communications",
+        "pdf_asset": {
+          "path": "pdfs/mattison-2017-caloric-restriction-rhesus-monkeys.pdf",
+          "sha256": "ed9cb3e03cd03c6da898b1ec712a34db3de5422c67497ffc877b32cb0a67e217",
+          "bytes": 1311086,
+          "license": "CC-BY-4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      }
     ];
-    const paperLink = document.querySelector('#paper');
     renderPublicationGallery(document.querySelector('#gallery'), {
       rows,
-      onOpen(row) { window.location.assign(row.url); },
-      onSelect(row) {
-        paperLink.href = row.url;
-        paperLink.hidden = false;
-      },
+      onOpen(row) { window.location.assign(row.record_url); },
     });
   </script>
 </body>

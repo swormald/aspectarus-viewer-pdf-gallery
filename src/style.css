@@ -1,26 +1,14 @@
-.ot-publication-list {
+.publication-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: 1rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-[data-tile-size="compact"] .ot-publication-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-}
-
-[data-tile-size="large"] .ot-publication-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-}
-
-[data-tile-size="compact"] .ot-citation-thumbnail { width: min(100%, 6rem); }
-[data-tile-size="large"] .ot-citation-thumbnail { width: min(100%, 12rem); }
-
-.ot-publication {
+.publication-tile {
   display: grid;
-  grid-template-columns: 1fr;
   align-content: start;
   gap: .6rem;
   width: 100%;
@@ -36,42 +24,29 @@
   overflow-wrap: anywhere;
 }
 
-.ot-publication[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
-.ot-publication small { display: block; margin-top: .3rem; }
+.publication-tile:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px currentColor; }
+.publication-tile small { display: block; margin-top: .3rem; }
+.publication-tile__badge { font-weight: 700; }
 
-.ot-citation-thumbnail {
-  position: relative;
+.publication-tile__cover {
   display: grid;
-  place-items: center;
+  align-content: start;
+  gap: .5rem;
   justify-self: center;
+  box-sizing: border-box;
   width: min(100%, 9rem);
   aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: .65rem;
   border: 1px solid currentColor;
   color: #3d523d;
   background: white;
   font-size: .75rem;
 }
 
-.ot-citation-thumbnail__pending { position: absolute; inset: 0; opacity: 0; }
-
-.ot-citation-thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-
-.ot-citation-thumbnail__citation {
-  display: grid;
-  align-content: start;
-  gap: .5rem;
-  padding: .65rem;
-}
-
-.ot-citation-thumbnail__citation strong,
-.ot-publication__excerpt {
+.publication-tile__cover strong {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 6;
   overflow: hidden;
 }

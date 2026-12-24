@@ -3,22 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aspectarus PDF database viewer</title>
-  <link rel="stylesheet" href="./src/style.css">
+  <title>Aspectarus PDF gallery</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
   <style>
-    body { margin: 2rem auto; max-width: 60rem; padding: 0 1rem; font: 1rem system-ui; color: #3d523d; background: #f7f4ec; }
-    a { color: inherit; }
+    html, body, #viewer { height: 100%; margin: 0; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>PDF database viewer</h1>
-    <div id="gallery"></div>
-  </main>
+  <main id="viewer"></main>
   <script type="module">
-    import { renderPublicationGallery } from './src/viewer.js';
+    import { mount } from './viewer.js';
 
-    const rows = [
+    const records = [
       {
         "id": "doi:10.1038/nature08221",
         "catalog_id": "0001",
@@ -53,23 +50,6 @@
             "provenance": [
               "publication_identifier"
             ]
-          },
-          {
-            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/nature08221%5BAID%5D",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "pubmed"
-            ]
-          },
-          {
-            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2786175/",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "openalex_location"
-            ],
-            "version": "accepted_manuscript"
           }
         ],
         "year": 2009,
@@ -112,31 +92,6 @@
             "provenance": [
               "crossref"
             ]
-          },
-          {
-            "url": "https://doi.org/10.1038/nature10600",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "publication_identifier"
-            ]
-          },
-          {
-            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/nature10600%5BAID%5D",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "pubmed"
-            ]
-          },
-          {
-            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3468323/",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "openalex_location"
-            ],
-            "version": "accepted_manuscript"
           }
         ],
         "year": 2011,
@@ -178,33 +133,6 @@
               "openalex_location"
             ],
             "version": "published"
-          },
-          {
-            "url": "https://doi.org/10.1038/ncomms14063",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "publication_identifier",
-              "openalex_location"
-            ],
-            "version": "published"
-          },
-          {
-            "url": "https://pubmed.ncbi.nlm.nih.gov/?term=10.1038/ncomms14063%5BAID%5D",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "pubmed"
-            ]
-          },
-          {
-            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5247583/",
-            "kind": "landing_page",
-            "access": "external",
-            "provenance": [
-              "openalex_location"
-            ],
-            "version": "published"
           }
         ],
         "year": 2017,
@@ -218,9 +146,13 @@
         }
       }
     ];
-    renderPublicationGallery(document.querySelector('#gallery'), {
-      rows,
-      onOpen(row) { window.location.assign(row.record_url); },
+    mount(document.querySelector('#viewer'), {
+      data: [{
+        format: 'aspectarus.publications.v1',
+        url: 'https://raw.githubusercontent.com/swormald/aspectarus-db-publications/0000000000000000000000000000000000000000/db/records.json',
+        records,
+      }],
+      onSelect(id) { console.log('Selected', id); },
     });
   </script>
 </body>

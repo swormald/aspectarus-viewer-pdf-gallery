@@ -1,14 +1,12 @@
-# Aspectarus PDF database viewer
+# Aspectarus PDF gallery
 
 Shows `aspectarus.publications.v1` records as a gallery of tiles.
+[Demo](https://swormald.github.io/aspectarus-viewer-pdf-gallery/)
 
-```js
-import { renderPublicationGallery } from './src/viewer.js'; // and include src/style.css
+Tiles appear 48 at a time. "Read here" marks papers whose PDF is stored in the db.
 
-renderPublicationGallery(container, { rows, onOpen });
-```
+- `manifest.json`: names the viewer and the format it accepts.
+- `viewer/viewer.js`: the viewer, an ES module that exports `mount(container, { data, selected, onSelect })`.
+- `viewer/index.html`: the demo.
 
-- `rows`: the records to show.
-- `onOpen(row)`: called when someone chooses a tile.
-
-[Demo](https://swormald.github.io/aspectarus-viewer-pdf-db/)
+There is no build step. Serve the repo with any static file server and open `/viewer/`.

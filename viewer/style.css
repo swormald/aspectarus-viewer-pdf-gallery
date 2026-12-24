@@ -2,11 +2,10 @@
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  padding: 1.25rem 1rem 1rem;
-  background: #fff;
-  color: #3d523d;
-  font: 1rem/1.4 'Archivo Variable', system-ui, sans-serif;
-  color-scheme: light;
+  /* Room for the callouts that lead to other places. */
+  padding: calc(1.25rem + var(--inset-top, 0px)) 1rem calc(1rem + var(--inset-bottom, 0px)) calc(1rem + var(--inset-left, 0px));
+  background: var(--canvas);
+  font-size: .8125rem;
 }
 
 .publication-list {
@@ -35,15 +34,15 @@
   height: 100%;
   box-sizing: border-box;
   padding: .75rem;
-  background: #f6f5f0;
+  background: #fff;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .publication-tile:hover { box-shadow: inset 0 0 0 2px currentColor; }
 .publication-tile__badge { font-weight: 700; }
-.publication-tile[aria-current] { background: #3d523d; color: #fff; }
-.publication-gallery :focus-visible { outline: 3px solid #6d3e0c; outline-offset: 2px; }
+.publication-tile[aria-current] { outline: 1.5px solid var(--ink); background: var(--hatch), #fff; box-shadow: inset 0 6px var(--mark); }
+.publication-gallery :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .publication-gallery__footer { display: grid; justify-items: center; gap: .5rem; padding: 1rem 0; }
 .publication-gallery__footer p { margin: 0; }

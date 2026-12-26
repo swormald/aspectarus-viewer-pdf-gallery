@@ -2,7 +2,7 @@
 
 Shows `aspectarus.publications.v1` records as sheets on a wall. Drag or use the arrow keys to move along it, and scroll or
 pinch to zoom from the whole library to one page. Clicking a sheet selects the paper and flies to it.
-[Demo](https://swormald.github.io/aspectarus-viewer-pdf-gallery/)
+[Open in Aspectarus](https://swormald.github.io/aspectarus/?repo=https%3A%2F%2Fgithub.com%2Fswormald%2Faspectarus-viewer-pdf-gallery)
 
 It has three viewers, which share a module and differ in the shape of the wall:
 
@@ -21,9 +21,8 @@ The view is reported as `{ zoom, x, y }`.
 - `viewer/viewer.js`: the module, which exports `mount(container, { data, selected, view, onSelect, onView })`.
 - `viewer/wall.css`, `viewer/columns.css`, `viewer/room.css`: name the shape of each viewer in `--shape`.
 - `viewer/wall.jpg`, `viewer/columns.jpg`, `viewer/room.jpg`: their previews.
-- `viewer/index.html`: the demo.
 
-There is no build step. Serve the repo with any static file server and open `/viewer/`.
+There is no build step. To see a change, open the repo in Aspectarus: [Try it locally](https://github.com/swormald/aspectarus#try-it-locally).
 
 PDF pages are drawn by [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0), loaded from jsDelivr. In the previews,
 the pages are from the papers listed in

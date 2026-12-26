@@ -1,0 +1,38 @@
+[
+  {
+    "id": "wall-to-columns",
+    "relation": "similarTo",
+    "from": { "viewer": "self/wall" },
+    "to": { "viewer": "self/columns" }
+  },
+  {
+    "id": "wall-to-room",
+    "relation": "similarTo",
+    "from": { "viewer": "self/wall" },
+    "to": { "viewer": "self/room" }
+  },
+  {
+    "id": "columns-to-wall",
+    "relation": "similarTo",
+    "from": { "viewer": "self/columns" },
+    "to": { "viewer": "self/wall" }
+  },
+  {
+    "id": "columns-to-room",
+    "relation": "similarTo",
+    "from": { "viewer": "self/columns" },
+    "to": { "viewer": "self/room" }
+  },
+  {
+    "id": "room-to-wall",
+    "relation": "similarTo",
+    "from": { "viewer": "self/room" },
+    "to": { "viewer": "self/wall" }
+  },
+  {
+    "id": "room-to-columns",
+    "relation": "similarTo",
+    "from": { "viewer": "self/room" },
+    "to": { "viewer": "self/columns" }
+  }
+]

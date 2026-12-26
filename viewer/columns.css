@@ -1,0 +1,5 @@
+/* Endless columns that trail behind, fading at the edges */
+.publication-wall {
+  --shape: columns;
+  --shade: radial-gradient(farthest-side, transparent 62%, rgb(246 245 240 / 0.85) 135%);
+}

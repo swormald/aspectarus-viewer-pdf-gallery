@@ -3,16 +3,35 @@
   "schemaVersion": 1,
   "id": "8d0786e4-7850-48a2-ba80-1050298f9444",
   "name": "PDF gallery",
-  "description": "Shows publications as a gallery of tiles to choose from.",
+  "description": "Shows publications as sheets on a wall, to pan across and zoom into.",
   "viewers": {
-    "gallery": {
-      "name": "PDF gallery",
-      "preview": "viewer/preview.jpg",
+    "wall": {
+      "name": "Curved wall",
+      "preview": "viewer/wall.jpg",
       "module": "viewer/viewer.js",
-      "stylesheet": "viewer/style.css",
+      "stylesheet": "viewer/wall.css",
+      "accepts": {
+        "aspectarus.publications.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-publications/f5284f028c2dcd0705ba43883246503df94c9cea/db/schemas/publications.v1.schema.json"
+      }
+    },
+    "columns": {
+      "name": "Drifting columns",
+      "preview": "viewer/columns.jpg",
+      "module": "viewer/viewer.js",
+      "stylesheet": "viewer/columns.css",
+      "accepts": {
+        "aspectarus.publications.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-publications/f5284f028c2dcd0705ba43883246503df94c9cea/db/schemas/publications.v1.schema.json"
+      }
+    },
+    "room": {
+      "name": "Round room",
+      "preview": "viewer/room.jpg",
+      "module": "viewer/viewer.js",
+      "stylesheet": "viewer/room.css",
       "accepts": {
         "aspectarus.publications.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-longevity-publications/f5284f028c2dcd0705ba43883246503df94c9cea/db/schemas/publications.v1.schema.json"
       }
     }
-  }
+  },
+  "references": "references.json"
 }

@@ -63,7 +63,7 @@ const shapes = {
     },
   },
 };
-const fewest = 12; // papers that an endless wall needs
+const fewest = 40; // papers that an endless wall needs
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -72,29 +72,51 @@ function shortAuthors(authors = '') {
   return first.replace(/\.$/, '') + (others.length ? ' et al.' : '');
 }
 
-// Breaks text into lines. Every character is equally wide, so counting them is enough.
+// Breaks text into lines, and words that are longer than a line after a hyphen if they have one.
+// Every character is equally wide, so counting them is enough.
 function wrap(text, length, maximum) {
   const lines = [''];
-  for (const word of text.split(/\s+/)) {
+  const parts = new RegExp(`.{1,${length}}$|.{1,${length - 1}}-|.{1,${length}}`, 'g');
+  for (const word of text.split(/\s+/).flatMap(word => word.length > length ? word.match(parts) : word)) {
     if (lines.at(-1) && lines.at(-1).length + word.length >= length) lines.push('');
     lines[lines.length - 1] += (lines.at(-1) && ' ') + word;
   }
   return lines.length > maximum ? [...lines.slice(0, maximum - 1), `${lines[maximum - 1].slice(0, length - 1)}…`] : lines;
 }
 
-// Gives each paper a place, the first ones in the middle, on a wall with the given proportion.
-function arrange(papers, proportion, staggered) {
-  let columns = Math.max(1, Math.round(Math.sqrt(papers.length * proportion * step.y / step.x)));
-  if (staggered) columns += columns % 2;
+// Gives each paper a place, the first ones in the middle, on a wall with about the given proportion.
+// Papers seldom fill every row. The places that stay empty are never inside the wall:
+// - Where it ends, they are at its edge.
+// - Where it repeats up and down, each column repeats after its own number of papers.
+function arrange(papers, proportion, endless) {
+  const ideal = Math.max(1, Math.round(Math.sqrt(papers.length * proportion * step.y / step.x)));
+  let columns = ideal;
+  if (endless.y) {
+    columns += columns % 2; // every other column is half a sheet lower
+  } else {
+    // A few columns more or less can leave fewer places empty.
+    const empty = count => Math.ceil(papers.length / count) * count - papers.length;
+    for (let count = Math.ceil(ideal * 0.88); count <= ideal * 1.12; count++) if (empty(count) < empty(columns)) columns = count;
+  }
   const rows = Math.ceil(papers.length / columns);
   const cells = Array.from({ length: columns * rows }, (_, index) => {
     const column = index % columns;
+    const row = Math.floor(index / columns);
     const x = column - (columns - 1) / 2;
-    const y = Math.floor(index / columns) - (rows - 1) / 2 + (staggered && column % 2 ? 0.5 : 0);
-    return { x: x * step.x, y: y * step.y, ring: Math.max(Math.abs(x) / columns, Math.abs(y) / rows), distance: Math.hypot(x * step.x, y * step.y) };
-  }).sort((a, b) => a.ring - b.ring || a.distance - b.distance);
-  papers.forEach((paper, index) => Object.assign(paper, { x: cells[index].x, y: cells[index].y }));
-  return { width: columns * step.x, height: rows * step.y };
+    const y = row - (rows - 1) / 2 + (endless.y && column % 2 ? 0.5 : 0);
+    const [across, down] = [Math.abs(x) / columns, Math.abs(y) / rows];
+    const edge = endless.y ? row : endless.x ? down : Math.max(across, down);
+    return { column, x: x * step.x, y: y * step.y, edge, ring: Math.max(across, down), distance: Math.hypot(x * step.x, y * step.y) };
+  });
+  const used = cells.sort((a, b) => a.edge - b.edge || a.distance - b.distance).slice(0, papers.length);
+  const heights = Array(columns).fill(0);
+  for (const { column } of used) heights[column] += step.y;
+  used.sort((a, b) => a.ring - b.ring || a.distance - b.distance);
+  papers.forEach((paper, index) => {
+    const { x, y, column } = used[index];
+    Object.assign(paper, { x, y, repeat: heights[column] });
+  });
+  return { width: columns * step.x, height: rows * step.y, shortest: Math.min(...heights) };
 }
 
 // Draws the first pages of the PDFs that the db stores. onChange is called when there is a new one.
@@ -223,9 +245,11 @@ export function mount(container, { data, selected, view: startView, onSelect, on
   const paperOf = id => papers.find(paper => paper.id === id);
 
   // How far a paper is from the middle of the view. On an endless wall that's its nearest copy.
-  function offsetOf({ x, y }) {
+  // A trailing column is behind by some distance.
+  function offsetOf({ x, y, repeat }, behind = () => 0) {
     const nearest = (distance, size, repeats) => repeats ? distance - Math.round(distance / size) * size : distance;
-    return { x: nearest(x - view.x, wall.width, endless.x), y: nearest(y - view.y, wall.height, endless.y) };
+    const across = nearest(x - view.x, wall.width, endless.x);
+    return { x: across, y: nearest(y - view.y + behind(across), repeat, endless.y) };
   }
   const distanceTo = paper => {
     const { x, y } = offsetOf(paper);
@@ -322,11 +346,10 @@ export function mount(container, { data, selected, view: startView, onSelect, on
   }
 
   function drawSheet(paper, scale, density) {
-    const { x: middle, y } = offsetOf(paper);
-    const level = Math.abs(middle) / step.x * 0.8;
-    const behind = shape.trails ? trail[Math.min(trail.length - 1, Math.floor(level))] * scales.least / scale : 0;
+    const behind = across => trail[Math.min(trail.length - 1, Math.floor(Math.abs(across) / step.x * 0.8))] * scales.least / scale;
+    const { x: middle, y } = offsetOf(paper, behind);
     const tall = design * sheet.height;
-    const at = (left, top) => project(middle + left / design - sheet.width / 2, y + behind + top / design - sheet.height / 2, scale);
+    const at = (left, top) => project(middle + left / design - sheet.width / 2, y + top / design - sheet.height / 2, scale);
     const corners = [[0, 0], [design, 0], [design, tall], [0, tall]];
     const points = corners.map(corner => at(...corner));
     if (points.includes(undefined)) return;
@@ -513,13 +536,13 @@ export function mount(container, { data, selected, view: startView, onSelect, on
     // Room for the ruler and the callouts at the sides of a wall that ends.
     const free = { width: Math.max(width * 0.7, width - 176), height: height - 64 };
     endless = papers.length < fewest ? {} : shape.endless ?? {};
-    wall = arrange(papers, (endless.x ? width / height : free.width / free.height) * (endless.x ? shape.stretch : 1), endless.y);
+    wall = arrange(papers, (endless.x ? width / height : free.width / free.height) * (endless.x ? shape.stretch : 1), endless);
     const most = Math.min(free.width, free.height / sheet.height);
     const [flatWidth] = unwarp(free.width / 2, 0, 0);
     const [, flatHeight] = unwarp(0, free.height / 2, 0);
-    // An endless wall always fills the page, without showing any paper twice.
+    // An endless wall always fills the page, without showing any paper twice. The spare sheet is the one that the page's edges cut.
     const fits = endless.x
-      ? Math.max(unwarp(width / 2, 0, 0)[0] * 2 / wall.width, (endless.y ? height : free.height) / wall.height)
+      ? Math.max(unwarp(width / 2, 0, 0)[0] * 2 / (wall.width - step.x), endless.y ? height / (wall.shortest - step.y) : free.height / wall.height)
       : Math.min(flatWidth * 2 / wall.width, flatHeight * 2 / wall.height);
     scales = { most, least: Math.min(most / 2, fits) };
     // The sheets can have new places, so the view stays with the one in the middle.

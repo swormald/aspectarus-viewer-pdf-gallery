@@ -30,17 +30,18 @@ const css = `
 .publication-wall__count { bottom: 0; left: 0; padding: 0.2rem 0.5rem; background: rgb(255 255 255 / 0.88); font-size: 0.7rem; }
 .publication-wall [hidden] { display: none; }
 `;
+const nameScale = 140; // sheets wider than this have a title that can be read
 const maximumPages = 24; // drawn PDF pages to keep
 const chunk = 2 ** 18; // bytes of a PDF to fetch at a time
 
-// warp bends the flat wall. It takes a point and the size of the page in pixels, both from the middle of the page, and
-// returns undefined for what is out of sight.
+// warp bends the flat wall, less so close up. It takes a point in pixels from the middle of the page, the size of the page
+// and the zoom, and returns undefined for what is out of sight.
 const shapes = {
   // A dome that shows the whole library.
   wall: {
     stretch: 1,
-    warp(x, y, page) {
-      const radius = 1.5 * Math.max(page.width, page.height);
+    warp(x, y, page, zoom) {
+      const radius = (1.5 + 2 * zoom) * Math.max(page.width, page.height);
       const angle = Math.hypot(x, y) / radius;
       if (angle > 1.4) return;
       const closer = (angle ? Math.sin(angle) / angle : 1) / (1 + (1 - Math.cos(angle)) / 2);
@@ -53,8 +54,8 @@ const shapes = {
   room: {
     stretch: 3,
     endless: { x: true },
-    warp(x, y, page) {
-      const radius = 1.15 * page.width;
+    warp(x, y, page, zoom) {
+      const radius = (1.15 + 1.5 * zoom) * page.width;
       const angle = x / radius;
       if (Math.abs(angle) > 0.9) return;
       const larger = 1 / (1 - 0.9 * (1 - Math.cos(angle)));
@@ -234,84 +235,134 @@ export function mount(container, { data, selected, view: startView, onSelect, on
 
   // From an offset on the wall to the page, and back.
   function project(x, y, scale = scaleAt(view.zoom)) {
-    const point = shape.warp(x * scale, y * scale, page);
+    const point = shape.warp(x * scale, y * scale, page, view.zoom);
     return point && [page.width / 2 + point[0], page.height / 2 + point[1]];
   }
-  function unwarp(x, y) {
+  function unwarp(x, y, zoom) {
     let point = [x, y];
     for (let i = 0; i < 16; i++) {
-      const warped = shape.warp(...point, page);
+      const warped = shape.warp(...point, page, zoom);
       if (!warped) break;
       point = [point[0] + x - warped[0], point[1] + y - warped[1]];
     }
     return point;
   }
   function unproject(left, top, zoom = view.zoom) {
-    const [x, y] = unwarp(left - page.width / 2, top - page.height / 2);
+    const [x, y] = unwarp(left - page.width / 2, top - page.height / 2, zoom);
     return { x: x / scaleAt(zoom), y: y / scaleAt(zoom) };
   }
 
-  function drawText({ lines, year, journal, pdf }) {
+  // Everything on a sheet follows the wall. at turns a point of the sheet, in design units, into one of the page.
+  function sheetTools(at, density) {
+    // Makes a point of the sheet the origin, and lines up with the wall there.
+    function place(x, y) {
+      const [left, leftY] = at(x - 4, y);
+      const [right, rightY] = at(x + 4, y);
+      const [topX, top] = at(x, y - 4);
+      const [bottomX, bottom] = at(x, y + 4);
+      const [originX, originY] = at(x, y);
+      context.setTransform(...[(right - left) / 8, (rightY - leftY) / 8, (bottomX - topX) / 8, (bottom - top) / 8, originX, originY].map(value => value * density));
+    }
+    // Follows the wall from point to point, in this many steps for each side.
+    function trace(points, steps) {
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.beginPath();
+      context.moveTo(...at(...points[0]));
+      for (let i = 1; i < points.length; i++) {
+        const [[fromX, fromY], [toX, toY]] = [points[i - 1], points[i]];
+        for (let part = 1; part <= steps; part++) context.lineTo(...at(fromX + (toX - fromX) * part / steps, fromY + (toY - fromY) * part / steps));
+      }
+    }
+    return { place, trace };
+  }
+
+  function drawText({ lines, year, journal, pdf }, { place, trace }, unit) {
     const margin = 14;
     const bottom = design * sheet.height - margin;
-    context.fillStyle = color('ink');
-    context.font = `400 8px ${styles.fontFamily}`;
-    context.fillText(journal, margin, margin + 7);
-    context.fillRect(margin, margin + 12, design - 2 * margin, 0.75);
-    context.font = `600 14px ${styles.fontFamily}`;
-    lines.title.forEach((line, index) => context.fillText(line, margin, margin + 32 + index * 18));
-    context.font = `400 9px ${styles.fontFamily}`;
-    lines.authors.forEach((line, index) => context.fillText(line, margin, margin + 38 + lines.title.length * 18 + index * 12));
-    context.fillRect(margin, bottom - 13, design - 2 * margin, 0.75);
-    context.font = `600 9px ${styles.fontFamily}`;
-    context.fillText(year, margin, bottom);
-    context.textAlign = 'right';
-    context.fillText(pdf ? 'READ HERE' : 'LINK', design - margin, bottom);
-    context.textAlign = 'left';
+    context.fillStyle = context.strokeStyle = color('ink');
+    const write = (text, x, y, size, weight) => {
+      const half = text.length * size * 0.3; // half the width of the text
+      place(x + half, y);
+      context.font = `${weight} ${size}px ${styles.fontFamily}`;
+      context.fillText(text, -half, 0);
+    };
+    const rule = y => {
+      trace([[margin, y], [design - margin, y]], 8);
+      context.lineWidth = Math.max(0.5, 0.75 / unit);
+      context.stroke();
+    };
+    const label = pdf ? 'READ HERE' : 'LINK';
+    write(journal, margin, margin + 7, 8, 400);
+    rule(margin + 12);
+    lines.title.forEach((line, index) => write(line, margin, margin + 32 + index * 18, 14, 600));
+    lines.authors.forEach((line, index) => write(line, margin, margin + 38 + lines.title.length * 18 + index * 12, 9, 400));
+    rule(bottom - 13);
+    write(String(year), margin, bottom, 9, 600);
+    write(label, design - margin - label.length * 5.4, bottom, 9, 600);
+  }
+
+  // Draws the page in pieces, which are small enough to look bent.
+  function drawPicture(picture, { place }, pieces) {
+    const tall = design * sheet.height;
+    const fit = Math.min(design / picture.width, tall / picture.height);
+    const [width, height] = [picture.width * fit / pieces, picture.height * fit / pieces];
+    const [left, top] = [(design - picture.width * fit) / 2, (tall - picture.height * fit) / 2];
+    const [sourceWidth, sourceHeight] = [picture.width / pieces, picture.height / pieces];
+    const overlap = pieces > 1 ? 0.25 : 0; // hides the seams
+    for (let row = 0; row < pieces; row++) {
+      for (let column = 0; column < pieces; column++) {
+        place(left + (column + 0.5) * width, top + (row + 0.5) * height);
+        const more = [column < pieces - 1 ? overlap : 0, row < pieces - 1 ? overlap : 0];
+        context.drawImage(
+          picture, column * sourceWidth, row * sourceHeight, sourceWidth + more[0] / fit, sourceHeight + more[1] / fit,
+          -width / 2, -height / 2, width + more[0], height + more[1],
+        );
+      }
+    }
   }
 
   function drawSheet(paper, scale, density) {
     const { x: middle, y } = offsetOf(paper);
     const level = Math.abs(middle) / step.x * 0.8;
-    const behind = shape.trails && trail[Math.min(trail.length - 1, Math.floor(level))] * scales.least / scale;
-    const centre = y + (behind || 0);
-    const corners = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([across, along]) =>
-      project(middle + across * sheet.width / 2, centre + along * sheet.height / 2, scale));
-    if (corners.includes(undefined)) return;
-    const [[left, leftY], [right, rightY], [topX, top], [bottomX, bottom]] = corners;
-    const width = Math.hypot(right - left, rightY - leftY);
-    const height = Math.hypot(bottomX - topX, bottom - top);
-    const [x, over] = [(left + right) / 2, (leftY + rightY) / 2];
-    if (x + width < 0 || x - width > page.width || over + height < 0 || over - height > page.height) return;
-
-    // From here on the sheet is flat, and design units wide.
-    const across = [(right - left) / design, (rightY - leftY) / design];
-    const down = [(bottomX - topX) / design / sheet.height, (bottom - top) / design / sheet.height];
-    context.setTransform(
-      density * across[0], density * across[1], density * down[0], density * down[1],
-      density * (x - (across[0] + down[0] * sheet.height) * design / 2), density * (over - (across[1] + down[1] * sheet.height) * design / 2),
-    );
+    const behind = shape.trails ? trail[Math.min(trail.length - 1, Math.floor(level))] * scales.least / scale : 0;
     const tall = design * sheet.height;
+    const at = (left, top) => project(middle + left / design - sheet.width / 2, y + behind + top / design - sheet.height / 2, scale);
+    const corners = [[0, 0], [design, 0], [design, tall], [0, tall]];
+    const points = corners.map(corner => at(...corner));
+    if (points.includes(undefined)) return;
+    const [horizontal, vertical] = [points.map(([left]) => left), points.map(([, top]) => top)];
+    if (Math.max(...horizontal) < 0 || Math.min(...horizontal) > page.width || Math.max(...vertical) < 0 || Math.min(...vertical) > page.height) return;
+
+    const width = Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1]);
     const unit = design / width; // one pixel
+    const tools = sheetTools(at, density);
+    const outline = () => {
+      tools.trace([...corners, corners[0]], width > 100 ? 12 : 1);
+      context.closePath();
+    };
+    outline();
     context.fillStyle = paper.pdf ? '#FFF' : color('paper');
-    context.fillRect(0, 0, design, tall);
+    context.fill();
     const picture = paper.pdf && width > 60 && pageOf(paper, width * density);
     if (picture) {
-      const fit = Math.min(design / picture.width, tall / picture.height);
-      context.drawImage(picture, (design - picture.width * fit) / 2, (tall - picture.height * fit) / 2, picture.width * fit, picture.height * fit);
+      drawPicture(picture, tools, width > 100 ? 8 : 1);
     } else if (width > 75) {
-      drawText(paper);
+      drawText(paper, tools, unit);
     } else if (width > 8) {
       // Too small to read, so bars stand for the lines of the title.
+      tools.place(design / 2, tall / 2);
       context.fillStyle = color('ink');
       context.globalAlpha = 0.55;
-      for (const [index, line] of paper.lines.title.entries()) context.fillRect(20, 30 + index * 26, line.length * 8.4, 12);
+      for (const [index, line] of paper.lines.title.entries()) context.fillRect(20 - design / 2, 30 - tall / 2 + index * 26, line.length * 8.4, 12);
       context.globalAlpha = 1;
     }
-    const marked = paper.id === selected || paper === hovered;
-    context.lineWidth = unit * (paper.id === selected ? 3 : marked ? 2 : width > 40 ? 1.25 : 0.75);
-    context.strokeStyle = color(marked ? 'mark' : 'ink');
-    context.strokeRect(0, 0, design, tall);
+    // Close up, only the selected sheet is marked.
+    const pointed = paper === hovered && scale <= nameScale;
+    outline();
+    context.lineJoin = 'miter';
+    context.lineWidth = paper.id === selected ? 3 : pointed ? 2 : width > 40 ? 1.25 : 0.75;
+    context.strokeStyle = color(paper.id === selected || pointed ? 'mark' : 'ink');
+    context.stroke();
   }
 
   function render() {
@@ -342,7 +393,7 @@ export function mount(container, { data, selected, view: startView, onSelect, on
 
   // The title of the sheet under the pointer, while it's too small to read.
   function showName(scale) {
-    name.hidden = !hovered || scale > 140;
+    name.hidden = !hovered || scale > nameScale;
     if (name.hidden) return;
     const { x: middle, y: over } = offsetOf(hovered);
     const [x, bottom] = project(middle, over + sheet.height / 2, scale) ?? [0, 0];
@@ -464,11 +515,11 @@ export function mount(container, { data, selected, view: startView, onSelect, on
     endless = papers.length < fewest ? {} : shape.endless ?? {};
     wall = arrange(papers, (endless.x ? width / height : free.width / free.height) * (endless.x ? shape.stretch : 1), endless.y);
     const most = Math.min(free.width, free.height / sheet.height);
-    const [flatWidth] = unwarp(free.width / 2, 0);
-    const [, flatHeight] = unwarp(0, free.height / 2);
+    const [flatWidth] = unwarp(free.width / 2, 0, 0);
+    const [, flatHeight] = unwarp(0, free.height / 2, 0);
     // An endless wall always fills the page, without showing any paper twice.
     const fits = endless.x
-      ? Math.max(unwarp(width / 2, 0)[0] * 2 / wall.width, (endless.y ? height : free.height) / wall.height)
+      ? Math.max(unwarp(width / 2, 0, 0)[0] * 2 / wall.width, (endless.y ? height : free.height) / wall.height)
       : Math.min(flatWidth * 2 / wall.width, flatHeight * 2 / wall.height);
     scales = { most, least: Math.min(most / 2, fits) };
     // The sheets can have new places, so the view stays with the one in the middle.
